@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GUIGZNFT - Calculadora de Mineração</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22red%22/><text x=%2250%22 y=%2255%22 font-size=%2250%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Orbitron%22>GZ</text></svg>">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1a1a1a;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header {
+      padding: 20px;
+      background: linear-gradient(90deg, #8b0000, #ff0000);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+    }
+    header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5em;
+      margin: 0;
+      background: linear-gradient(90deg, #ff4d4d, #ff0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 10px #ff0000, 0 0 20px #ff4d4d;
+    }
+    main {
+      padding: 20px;
+    }
+    section {
+      margin: 20px auto;
+      max-width: 800px;
+      background: #262626;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(255,0,0,0.5);
+    }
+    input, select {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+    }
+    button {
+      padding: 10px 15px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #ff0000;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 0 10px rgba(255,0,0,0.5);
+    }
+    button:hover {
+      background: #cc0000;
+    }
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #444;
+      text-align: center;
+    }
+    th {
+      background: #b30000;
+    }
+    tr.highlight {
+      background-color: #660000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GUIGZNFT</h1>
+  </header>
+  <main>
+    <section>
+      <h2>Calculadora de Mineração</h2>
+      <label>Poder da rede:</label>
+      <input type="number" id="networkPower" placeholder="Ex: 45.335" />
+      <select id="networkUnit">
+        <option value="GH">GH/s</option>
+        <option value="TH">TH/s</option>
+        <option value="PH">PH/s</option>
+        <option value="EH">EH/s</option>
+        <option value="ZH">ZH/s</option>
+      </select><br>
+      <label>Seu poder:</label>
+      <input type="number" id="userPower" placeholder="Ex: 17" />
+      <select id="userUnit">
+        <option value="GH">GH/s</option>
+        <option value="TH">TH/s</option>
+        <option value="PH">PH/s</option>
+        <option value="EH">EH/s</option>
+        <option value="ZH">ZH/s</option>
+      </select><br>
+      <label>Tempo de bloco (s):</label>
+      <input type="number" id="blockTime" value="600" /><br>
+      <table id="coinTable">
+        <thead>
+          <tr>
+            <th>Moeda</th>
+            <th>Recompensa por bloco</th>
+            <th>Por Bloco</th>
+            <th>Por Dia</th>
+            <th>Por Semana</th>
+            <th>Por Mês</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>BTC</td><td><input type="number" value="6.25" class="reward" /></td><td class="perBlock"></td><td class="perDay"></td><td class="perWeek"></td><td class="perMonth"></td></tr>
+          <tr><td>DOGE</td><td><input type="number" value="10000" class="reward" /></td><td class="perBlock"></td><td class="perDay"></td><td class="perWeek"></td><td class="perMonth"></td></tr>
+          <tr><td>RLT</td><td><input type="number" value="6.38" class="reward" /></td><td class="perBlock"></td><td class="perDay"></td><td class="perWeek"></td><td class="perMonth"></td></tr>
+          <tr><td>RST</td><td><input type="number" value="392" class="reward" /></td><td class="perBlock"></td><td class="perDay"></td><td class="perWeek"></td><td class="perMonth"></td></tr>
+        </tbody>
+      </table>
+      <button onclick="calculate()">Calcular</button>
+      <button onclick="highlightBest()">Melhor Moeda</button>
+    </section>
+  </main>
+  <script>
+    function unitToGH(value, unit) {
+      const multipliers = { GH:1, TH:1e3, PH:1e6, EH:1e9, ZH:1e12 };
+      return value * (multipliers[unit] || 1);
+    }
+    function calculate() {
+      const networkPower = unitToGH(parseFloat(document.getElementById('networkPower').value)||0, document.getElementById('networkUnit').value);
+      const userPower = unitToGH(parseFloat(document.getElementById('userPower').value)||0, document.getElementById('userUnit').value);
+      const blockTime = parseFloat(document.getElementById('blockTime').value)||600;
+      const rows = document.querySelectorAll('#coinTable tbody tr');
+      rows.forEach(row => {
+        const reward = parseFloat(row.querySelector('.reward').value)||0;
+        const share = (networkPower > 0) ? (userPower / networkPower) : 0;
+        const blocksPerDay = 86400/blockTime;
+        const blocksPerWeek = blocksPerDay * 7;
+        const blocksPerMonth = blocksPerDay * 30;
+        const perBlock = reward * share;
+        const perDay = perBlock * blocksPerDay;
+        const perWeek = perBlock * blocksPerWeek;
+        const perMonth = perBlock * blocksPerMonth;
+        row.querySelector('.perBlock').textContent = perBlock.toFixed(8);
+        row.querySelector('.perDay').textContent = perDay.toFixed(8);
+        row.querySelector('.perWeek').textContent = perWeek.toFixed(8);
+        row.querySelector('.perMonth').textContent = perMonth.toFixed(8);
+      });
+    }
+    function highlightBest() {
+      const rows = document.querySelectorAll('#coinTable tbody tr');
+      let bestRow = null, bestValue = 0;
+      rows.forEach(row => {
+        row.classList.remove('highlight');
+        const val = parseFloat(row.querySelector('.perDay').textContent)||0;
+        if(val > bestValue) { bestValue = val; bestRow = row; }
+      });
+      if(bestRow) bestRow.classList.add('highlight');
+    }
+  </script>
+</body>
+</html>
